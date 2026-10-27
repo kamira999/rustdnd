@@ -98,9 +98,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 //         }
 //     }
 
-//     pub fn increment_counter(&mut self) {
-//         self.counter += 1;
-//     }
 // }
 
 // impl Widget for &App{
