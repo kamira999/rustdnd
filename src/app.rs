@@ -1,6 +1,7 @@
 use crate::ui;
 use crossterm::event::{self, Event, KeyCode, KeyEvent, KeyEventKind};
 use ratatui::Frame;
+use crate::types::Vector2i;
 
 pub enum CurrentScreen {
     Battle,
@@ -16,7 +17,8 @@ pub struct App {
     pub current_screen: CurrentScreen,
     exit: bool,
     // ui: Ui,
-    selected: usize,
+    pub current_buttons: Vec<ui::Button>,
+    pub button_selected: Vector2i,
 }
 
 impl App {
@@ -25,7 +27,8 @@ impl App {
             current_screen: CurrentScreen::MainMenu,
             exit: false,
             // ui: Ui::new(),
-            selected: 0,
+            current_buttons: Vec::new(),
+            button_selected: Vector2i { x: 0, y: 0 },
         }
     }
 
@@ -44,6 +47,14 @@ impl App {
 
     pub fn current_screen(&self) -> &CurrentScreen {
         &self.current_screen
+    }
+
+    pub fn set_current_buttons(&mut self, buttons: Vec<ui::Button>) {
+        self.current_buttons = buttons;
+    }
+
+    pub fn set_button_selected(&mut self, cursor: (i32, i32)) {
+        self.button_selected = Vector2i { x: cursor.0, y: cursor.1 };
     }
 
     pub fn run(&mut self, terminal: &mut ratatui::DefaultTerminal) -> std::io::Result<()> {
@@ -69,14 +80,36 @@ impl App {
     pub fn handle_key_event(&mut self, key_event: KeyEvent) {    
         match key_event.code {
             KeyCode::Char('q') => self.exit(),
+            // KeyCode::Up => {
+            //     if self.button_selected.y < self.current_buttons.len() as i32 {
+            //         self.button_selected.y += 1;
+            //     }
+            // },
+            // KeyCode::Down => {
+            //     if self.button_selected.y > 0 {
+            //         self.button_selected.y -= 1;
+            //     }
+            // },
+            KeyCode::Left | KeyCode::Char('a') => {
+                if self.button_selected.x > 0 {
+                    self.button_selected.x -= 1;
+                }
+            },
+            KeyCode::Right | KeyCode::Char('d') => {
+                if self.button_selected.x < (self.current_buttons.len()) as i32 {
+                    self.button_selected.x += 1;
+                }
+            },
+            
             _ => {}
         }
     }
 }
 
-fn ui(frame: &mut Frame, app: &App) {
+fn ui(frame: &mut Frame, app: &mut App) {
+    
     match app.current_screen() {
-        CurrentScreen::MainMenu => ui::main_menu(frame),
+        CurrentScreen::MainMenu => ui::main_menu(frame, app),
         _ => {},
     }
 }

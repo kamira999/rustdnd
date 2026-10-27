@@ -14,6 +14,7 @@ pub mod entities;
 pub mod items;
 pub mod players;
 pub mod ui;
+pub mod types;
 
 // use std::{env::set_current_dir, io};
 
