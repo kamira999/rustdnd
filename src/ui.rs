@@ -4,47 +4,6 @@ use ratatui::{
 
 use crate::app::App;
 
-pub struct Ui {}
-
-// impl Ui{
-//     pub fn new() -> Self {
-//         Self {
-//         }
-//     }
-
-//     pub fn main_menu(frame){
-
-//     }
-
-//     pub fn draw(&self, frame: &mut Frame) {
-//         // Implement the drawing logic for the UI here
-//         frame.render_widget(self, frame.area());
-//     }
-// }
-
-impl Widget for &Ui {
-    fn render(self, area: Rect, buf: &mut Buffer) {
-        // Implement the rendering logic for the UI here
-
-        let window_title = Line::from("Terminal DnD").bold();
-
-        let instructions = Line::from(vec![" Quit ".into(), "<Q>".blue().bold()]);
-
-        let outer_block = Block::bordered()
-            .title(window_title.centered())
-            .title_bottom(instructions.centered())
-            .border_set(border::THICK);
-
-        Paragraph::new(Text::from(""))
-            .centered()
-            .block(outer_block)
-            .render(area, buf);
-
-        // let inner_block = Block::new().title(title);
-        // block.render(area, buf);
-    }
-}
-
 const MAIN_MENU_BOTTOM_BAR_HEIGHT: u16 = 1;
 const MAIN_MENU_TOP_BAR_HEIGHT: u16 = 1;
 const MAIN_MENU_BUTTONS: u16 = 4;
@@ -87,7 +46,9 @@ pub fn main_menu(frame: &mut Frame, app: &mut App) {
             Constraint::Length(BUTTON_HEIGHT)
         ])
         .split(inner_area);
-
+    
+    // Render buttons and partial button logic
+    app.current_buttons_count = MAIN_MENU_BUTTONS as i32;
     let button_constraints = {
         let mut vec = Vec::new();
         for _ in 0..MAIN_MENU_BUTTONS{
@@ -113,49 +74,32 @@ pub fn main_menu(frame: &mut Frame, app: &mut App) {
     frame.render_widget(Line::from(vec!["Selected button: ".to_string().into(), app.button_selected.x.to_string().into()]), inner_layout[0]);
 
     //render buttons
-    let button1 = Button::new("Play");
-    app.current_buttons.push(button1.clone());
-    frame.render_widget(&button1, button_layout[0]);
-    // let inner_block = Block::bordered()
-    //     .title(menu_title.centered())
-    //     .border_style(Style::default().red())
-    //     .border_set(border::THICK);
-        // .render(frame.area().clamp(outer_block), &mut frame.buffer_mut());
+    let mut play_button = Button::new("Play",  0);
+    if app.button_selected.x == play_button.index_ as i32{
+        play_button.is_highlighted_ = true;
+    } 
+    frame.render_widget(&play_button, button_layout[play_button.index_]);
+
+    let mut settings_button = Button::new("Settings",  1);
+    if app.button_selected.x == settings_button.index_ as i32{
+        settings_button.is_highlighted_ = true;
+    } 
+    frame.render_widget(&settings_button, button_layout[settings_button.index_]);
+
+    let mut char_creator_button = Button::new("Create Character", 2);
+    if app.button_selected.x == char_creator_button.index_ as i32 {
+        char_creator_button.is_highlighted_ = true;
+    }
+    frame.render_widget(&char_creator_button, button_layout[char_creator_button.index_]);
 
     
 
-    // let outer_layout = Layout::default()
-    //     .constraints([
-    //         Constraint::Fill(1),
-    //     ])
-    //     .split(frame.area());
-    // let inner_layout = Layout::default()
-    //     .direction(Direction::Vertical)
-    //     .constraints([
-    //         Constraint::Length(3),
-    //         Constraint::Min(0),
-    //         Constraint::Length(3)
-    //     ])
-    //     .split(outer_layout[1]);
-
-    // frame.render_widget(outer_block, frame.area());
-
-    // frame.render_widget(inner_block, outer_layout[0]);
-
-    // let chunks = Layout::default()
-    //     .direction(Direction::Vertical)
-    //     .constraints([
-    //         Constraint::Length(3),
-    //         Constraint::Min(0),
-    //         Constraint::Length(3),
-    //     ])
-    //     .split(frame.area());
-
-    // let title_block = Block::default()
-    //     .borders(Borders::ALL)
-    //     .style(Style::default());
-
-    // frame.render_widget(title_block, chunks[0]);
+    let mut help_button = Button::new("Help", 3);
+    if app.button_selected.x == help_button.index_ as i32 {
+        help_button.is_highlighted_ = true;
+    }
+    frame.render_widget(&help_button, button_layout[help_button.index_]);
+    
 }
 
 /// helper function to create a centered rect using up certain percentage of the available rect `r`
@@ -181,25 +125,43 @@ fn centered_rect(percent_x: u16, percent_y: u16, r: Rect) -> Rect {
         .split(popup_layout[1])[1] // Return the middle chunk
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Eq)]
 pub struct Button{
     text_: String,
-
+    pub is_highlighted_: bool,
+    index_: usize,
 }
 
 impl Button{
-    pub fn new(text: &str) -> Self{
+    pub fn new(text: &str, index: usize) -> Self{
         Self { 
-            text_: text.to_string() 
+            text_: text.to_string(), 
+            is_highlighted_ : false,
+            index_: index,
         }
+    }
+}
+
+impl PartialEq for Button {
+    fn eq(&self, other: &Self) -> bool {
+        self.text_ == other.text_
+    }
+
+    fn ne(&self, other: &Self) -> bool {
+        self.text_ != other.text_
     }
 }
 
 impl Widget for &Button{
     fn render(self, area: Rect, buf: &mut Buffer) {
-        let button_block = Block::bordered()
+        let mut button_block = Block::bordered()
             .title(Line::from(self.text_.as_str()).centered())
             .border_set(border::THICK);
+        if self.is_highlighted_ 
+        {
+            button_block = button_block.border_style(Style::default().green());
+        }
+
         button_block.render(area, buf);
     }
 }

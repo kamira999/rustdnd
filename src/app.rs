@@ -17,7 +17,8 @@ pub struct App {
     pub current_screen: CurrentScreen,
     exit: bool,
     // ui: Ui,
-    pub current_buttons: Vec<ui::Button>,
+    // pub current_buttons: Vec<ui::Button>,
+    pub current_buttons_count: i32,
     pub button_selected: Vector2i,
 }
 
@@ -26,8 +27,9 @@ impl App {
         Self {
             current_screen: CurrentScreen::MainMenu,
             exit: false,
+            current_buttons_count: 0,
             // ui: Ui::new(),
-            current_buttons: Vec::new(),
+            // current_buttons: Vec::new(),
             button_selected: Vector2i { x: 0, y: 0 },
         }
     }
@@ -49,9 +51,9 @@ impl App {
         &self.current_screen
     }
 
-    pub fn set_current_buttons(&mut self, buttons: Vec<ui::Button>) {
-        self.current_buttons = buttons;
-    }
+    // pub fn set_current_buttons(&mut self, buttons: Vec<ui::Button>) {
+    //     self.current_buttons = buttons;
+    // }
 
     pub fn set_button_selected(&mut self, cursor: (i32, i32)) {
         self.button_selected = Vector2i { x: cursor.0, y: cursor.1 };
@@ -96,9 +98,13 @@ impl App {
                 }
             },
             KeyCode::Right | KeyCode::Char('d') => {
-                if self.button_selected.x < (self.current_buttons.len()) as i32 {
+                // self.current_buttons[self.button_selected.x as usize].is_highlighted_ = false;
+
+                if self.button_selected.x < (self.current_buttons_count - 1) as i32 {
                     self.button_selected.x += 1;
                 }
+
+                // self.current_buttons[self.button_selected.x as usize].is_highlighted_ = true;
             },
             
             _ => {}
