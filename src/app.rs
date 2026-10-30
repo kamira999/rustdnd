@@ -294,7 +294,7 @@ fn allocate_attribute_point(player: &mut Player, attribute: Attribute, x: i32){
     }else if x > 0 && player.unallocated_attribute_points > 0 && *attribute < MAXIMUM_ATTRIBUTE_POINTS_IN_CREATOR{
         *attribute += 1;        
         player.unallocated_attribute_points -= 1;
-    }else if x < 0 && *attribute >= DOUBLE_ATTRIBUTE_PIVOT  - 1 && *attribute > MINIMUM_ATTRIBUTE_POINTS_IN_CREATOR {
+    }else if x < 0 && *attribute > DOUBLE_ATTRIBUTE_PIVOT  - 1 && *attribute > MINIMUM_ATTRIBUTE_POINTS_IN_CREATOR {
         *attribute -= 1;
         player.unallocated_attribute_points += 2;
     }else if x < 0  && *attribute > MINIMUM_ATTRIBUTE_POINTS_IN_CREATOR {
