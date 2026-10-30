@@ -12,7 +12,7 @@ pub mod app;
 pub mod dice;
 pub mod entities;
 pub mod items;
-pub mod players;
+pub mod player;
 pub mod ui;
 pub mod types;
 

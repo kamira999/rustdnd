@@ -7,7 +7,8 @@ enum DieSides{
     D10,
     D12,
     D16,
-    D20, #[default]
+    #[default]
+    D20, 
     D100,
 }
 
