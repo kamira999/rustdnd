@@ -1,7 +1,8 @@
 use std::default;
 
-use crate::entities::{Attributes, Entity};
+use crate::entities::{Attributes, Entity, Attribute};
 use crate::items::{Inventory, InventoryItem};
+use crate::player::ClassType::Barbarian;
 
 const DEFAULT_ATTRIBUTE_POINTS: i32 = 27;
 pub const MINIMUM_ATTRIBUTE_POINTS_IN_CREATOR: i32 = 8;
@@ -16,7 +17,7 @@ pub struct Player
  {
     pub name: String,
     pub attributes: Attributes,
-    pub class_data: ClassData,
+    // pub class_data: ClassData,
     pub class_type: ClassType,
     // pub entity: Entity,
     pub experience: i32,
@@ -55,8 +56,8 @@ impl Default for Player{
         Self{ 
             name: "".into(),
             attributes: Attributes::default(),
-            class_data: ClassData::default(),
-            class_type: ClassType::default(),
+            // class_data: ClassData::default(),
+            class_type: ClassType::default_barbarian(),
             experience: 0,
             health: DEFAULT_HEALTH,
             inventory: Inventory::default(),
@@ -68,53 +69,131 @@ impl Default for Player{
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[derive(Debug, Clone)]
 pub enum ClassType {
-    #[default]
-    Barbarian, 
-    Bard,
-    Cleric,
-    Druid,
-    Fighter,
-    Mage,
-    Monk,
-    MysticGambler,
-    Paladin,
-    Ranger,
-    Rogue,
-    Sorcerer,
-    Warden,
-    Warlock,
-    Wizard,
+    Barbarian(ClassData), 
+    Bard(ClassData),
+    Cleric(ClassData),
+    Druid(ClassData),
+    Fighter(ClassData),
+    // Mage(ClassData),
+    Monk(ClassData),
+    MysticGambler(ClassData),
+    Paladin(ClassData),
+    Ranger(ClassData),
+    Rogue(ClassData),
+    Sorcerer(ClassData),
+    Warden(ClassData),
+    Warlock(ClassData),
+    Wizard(ClassData),
+}
+use ClassType::*;
+
+impl ClassType{
+    pub fn default_barbarian() -> Self{
+        let data = ClassData::default_barbarian();
+        
+        Barbarian(data)
+    }
+
+    fn default(self) -> Self{
+        match self{
+            _ => ClassType::default_barbarian(),
+        }
+    }
+}
+
+impl PartialEq for ClassType{
+    fn eq(&self, other: &Self) -> bool {
+        if let Barbarian(_) = self && let Barbarian(_) = other {
+            return true
+        } else if let Bard(_) = self && let Bard(_) = other{
+            return true
+        }else if let Cleric(_) = self && let Cleric(_) = other{
+            return true
+        }else if let Druid(_) = self && let Druid(_) = other{
+            return true
+        }else if let Fighter(_) = self && let Fighter(_) = other{
+            return true
+        }else if let Monk(_) = self && let Monk(_) = other{
+            return true
+        }else if let MysticGambler(_) = self && let MysticGambler(_) = other{
+            return true
+        }else if let Paladin(_) = self && let Paladin(_) = other{
+            return true
+        }else if let Ranger(_) = self && let Ranger(_) = other{
+            return true
+        }else if let Rogue(_) = self && let Rogue(_) = other{
+            return true
+        }else if let Sorcerer(_) = self && let Sorcerer(_) = other{
+            return true
+        }else if let Warden(_) = self && let Warden(_) = other{
+            return true
+        }else if let Warlock(_) = self && let Warlock(_) = other{
+            return true
+        }else if let Wizard(_) = self && let Wizard(_) = other{
+            return true
+        }
+        return false
+    }
 }
 
 impl ToString for ClassType {
     fn to_string(&self) -> String {
         match self {
-            ClassType::Barbarian => "Barbarian".into(),
-            ClassType::Bard => "Bard".into(),
-            ClassType::Cleric => "Cleric".into(),
-            ClassType::Druid => "Druid".into(),
-            ClassType::Fighter => "Fighter".into(),
-            ClassType::Mage => "Mage".into(),
-            ClassType::Monk => "Monk".into(),
-            ClassType::MysticGambler => "Mystic Gambler".into(),
-            ClassType::Paladin => "Paladin".into(),
-            ClassType::Ranger => "Ranger".into(),
-            ClassType::Rogue => "Rogue".into(),
-            ClassType::Sorcerer => "Sorcerer".into(),
-            ClassType::Warden => "Warden".into(),
-            ClassType::Warlock => "Warlock".into(),
-            ClassType::Wizard => "Wizard".into(),
+            ClassType::Barbarian(_) => "Barbarian".into(),
+            ClassType::Bard(_) => "Bard".into(),
+            ClassType::Cleric(_) => "Cleric".into(),
+            ClassType::Druid(_) => "Druid".into(),
+            ClassType::Fighter(_) => "Fighter".into(),
+            ClassType::Monk(_) => "Monk".into(),
+            ClassType::MysticGambler(_) => "Mystic Gambler".into(),
+            ClassType::Paladin(_) => "Paladin".into(),
+            ClassType::Ranger(_) => "Ranger".into(),
+            ClassType::Rogue(_) => "Rogue".into(),
+            ClassType::Sorcerer(_) => "Sorcerer".into(),
+            ClassType::Warden(_) => "Warden".into(),
+            ClassType::Warlock(_) => "Warlock".into(),
+            ClassType::Wizard(_) => "Wizard".into(),
         }
     }
 }
 
-#[derive(Debug, Clone, Default)]
+impl Default for ClassType{
+    fn default() -> Self {
+        todo!()
+    }
+}
+
+#[derive(Debug, Clone, /*PartialEq*/)]
 pub struct ClassData {
-    pub class_type: ClassType,
+    // pub class_type: ClassType,
     pub description: String,
     pub passives: Vec<Passive>,
+    pub abilities: Vec<ClassAbility>
+}
+
+const BARBARIAN_DESCRIPTION: &str = 
+    "Barbarians use their martial prowess and primal rage to strengthen themselves and dominate enemies in combat.";
+const WARDEN_DESCRIPTION: &str = 
+    "A spiritual protector highly engaged with the mystical and occult. Raised from birth to be a spiritual medium capable of withstanding the possession of great powers and still retaining control over their body. Despite their origins, wardens are protectors of the people. They dedicate their lives to upholding justice and putting down evil– even if it means that they must borrow power from another, they shall put them down too.";
+// const BARBARIAN_PASSIVES: Vec<Passive> = vec![
+//     Passive::barbarian_unarmored_defence(),
+// ];
+
+impl ClassData{
+    fn default_barbarian() -> ClassData {
+        // FINISH
+        ClassData{
+            description: BARBARIAN_DESCRIPTION.to_string(),
+            passives: vec![
+                Passive::barbarian_unarmored_defence(),
+            ],
+            abilities: vec![
+
+            ]
+        }
+    }
 }
 
 #[derive(Debug, Clone, Default)]
@@ -124,15 +203,130 @@ pub struct Passive {
     pub effects: Vec<Effect>,
 }
 
+const BARBARIAN_UNARMORED_DEFENCE_NAME: &str = "Unarmored Defence";
+const BARBARIAN_UNARMORED_DEFENCE_DESCRIPTION: &str = "Your body is as resilient as any armour. While not wearing armour, 
+                you add your Constitution Modifier to your Armour Class Armour Class. ";
+const MYSTIC_GAMBLER_LUCKY_FELLOW_NAME: &str = "Lucky Fellow";
+const MYSTIC_GAMBLER_LUCKY_FELLOW_DESCRIPTION: &str = "Blessed with the luck of the gods, gain a bonus to all saving throws";
+const MYSTIC_GAMBLER_LUCKY_FELLOW_BASE_MODIFIER: i32 = 2;
+const MYSTIC_GAMBLER_GAMBLERS_FEVER_NAME: &str = "Gambler's Fever";
+const MYSTIC_GAMBLER_GAMBLERS_FEVER_DESCRIPTION: &str = "Once you get started, none can stop you. On every successful saving throw, gain a stack. For every stack, add +1 to your next saving throw";
+const MYSTIC_GAMBLER_GAMBLERS_FEVER_BASE_MODIFIER: i32 = 1;
+const EXTRA_ATTACK_NAME: &str = "Extra Attack";
+const EXTRA_ATTACK_DESCRIPTION: &str = "You can make an extra attack every turn";
+const EXTRA_ATTACK_MODIFIER: i32 = 1;
+
+impl Passive{
+    fn barbarian_unarmored_defence() -> Self{
+        Self { 
+            name: BARBARIAN_UNARMORED_DEFENCE_NAME.to_string(), 
+            description: BARBARIAN_UNARMORED_DEFENCE_DESCRIPTION.to_string(), 
+            effects: vec![Effect::barbarian_unarmored_defence()],
+        }
+    }
+
+    fn mystic_gambler_lucky_fellow() -> Self{
+        Self { 
+            name: MYSTIC_GAMBLER_LUCKY_FELLOW_NAME.to_string(), 
+            description: MYSTIC_GAMBLER_LUCKY_FELLOW_DESCRIPTION.to_string(), 
+            effects: vec![Effect::mystic_gambler_lucky_fellow()], 
+        }
+    }
+
+    fn mystic_gambler_gamblers_fever() -> Self{
+        Self { 
+            name: MYSTIC_GAMBLER_GAMBLERS_FEVER_NAME.to_string(), 
+            description: MYSTIC_GAMBLER_GAMBLERS_FEVER_DESCRIPTION.to_string(), 
+            effects: vec![Effect::mystic_gambler_gamblers_fever()] 
+        }
+    }
+
+    fn extra_attack() -> Self{
+        Self { 
+            name: EXTRA_ATTACK_NAME.to_string(), 
+            description: EXTRA_ATTACK_DESCRIPTION.to_string(), 
+            effects: vec![Effect::extra_attack()], 
+        }
+    }
+}
+
+impl PartialEq for Passive {
+    fn eq(&self, other: &Self) -> bool {
+        self.name == other.name
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct Effect {
     pub name: String,
     pub description: String,
     pub modifier: i32,
     pub modifier_type: ModifierType,
+    pub modifier_attribute: Option<Attribute>,
     pub effect_type: EffectType,
     pub duration: Option<i32>, // Duration in turns, None for permanent effects
     pub target_type: EffectTargetType,
+    pub stacks: Option<i32>
+}
+
+impl Effect{
+    fn barbarian_unarmored_defence() -> Self{
+        Self { 
+            name: BARBARIAN_UNARMORED_DEFENCE_NAME.to_string(), 
+            description:  "Your body is as resilient as any armour. While not wearing armour, 
+                you add your Constitution Modifier to your Armour Class Armour Class. ".to_string(), 
+            modifier: 0, 
+            modifier_type: ModifierType::Flat, 
+            modifier_attribute: Some(Attribute::Constitution),
+            effect_type: EffectType::Passive, 
+            duration: None, 
+            target_type: EffectTargetType::ArmorClass,
+            stacks: None,
+            // ..default::Default(),
+        }
+    }
+
+    fn mystic_gambler_lucky_fellow() -> Self{
+        Self { 
+            name: MYSTIC_GAMBLER_LUCKY_FELLOW_NAME.to_string(), 
+            description: MYSTIC_GAMBLER_LUCKY_FELLOW_NAME.to_string(), 
+            modifier: MYSTIC_GAMBLER_LUCKY_FELLOW_BASE_MODIFIER, 
+            modifier_type: ModifierType::Flat, 
+            modifier_attribute: None, 
+            effect_type: EffectType::Passive, 
+            duration: None, 
+            target_type: EffectTargetType::SavingThrows,
+            stacks: None
+        }
+    }
+
+    fn mystic_gambler_gamblers_fever() -> Self{
+        Self{
+            name: MYSTIC_GAMBLER_GAMBLERS_FEVER_NAME.to_string(), 
+            description: MYSTIC_GAMBLER_GAMBLERS_FEVER_DESCRIPTION.to_string(), 
+            modifier: MYSTIC_GAMBLER_GAMBLERS_FEVER_BASE_MODIFIER, 
+            modifier_type: ModifierType::Flat, 
+            modifier_attribute: None, 
+            effect_type: EffectType::Passive, 
+            duration: None, 
+            target_type: EffectTargetType::SavingThrows,
+            stacks: Some(0)
+        }
+    }
+
+    fn extra_attack() -> Self{
+        Self{
+            name: EXTRA_ATTACK_NAME.to_string(), 
+            description: EXTRA_ATTACK_DESCRIPTION.to_string(), 
+            modifier: EXTRA_ATTACK_MODIFIER, 
+            modifier_type: ModifierType::Flat, 
+            modifier_attribute: None, 
+            effect_type: EffectType::Passive, 
+            duration: None, 
+            target_type: EffectTargetType::Attacks,
+            stacks: None
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -151,16 +345,26 @@ pub enum ModifierType {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum EffectTargetType {
-    Attack,
+    Damage,
     ArmorClass,
     Health,
     TempHealth,
     Initiative,
-    
+    SavingThrows,
+    Attacks,
+
     Strength,
     Dexterity,
     Constitution,
     Intelligence,
     Wisdom,
     Charisma,
+}
+
+#[derive(Debug, Clone)]
+struct ClassAbility{
+    name: String,
+    description: String,
+    effect: Effect,
+    //impl rest
 }

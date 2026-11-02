@@ -1,17 +1,15 @@
 use ratatui::{
-    Frame,
-    buffer::Buffer,
-    layout::{Constraint, Direction, Layout, Margin, Rect},
-    style::{Style, Stylize},
-    symbols::border,
-    text::{Line, Text},
-    widgets::{Block, Borders, Paragraph, Widget},
+    Frame, buffer::Buffer, layout::{
+        Constraint,
+        Direction::{self, Horizontal},
+        Layout, Margin, Rect,
+    }, macros::constraint, style::{Style, Stylize}, symbols::border, text::{Line, Text}, widgets::{Bar, Block, Borders, Paragraph, Widget},
 };
 
 use crate::{
-    app::{App, CurrentScreen},
-    player,
-    types::Vector2i,
+    app::{App, CurrentScreen}, player::{
+        self, ClassData, 
+    }, types::{self, Vector2i},
 };
 
 const MAIN_MENU_BOTTOM_BAR_HEIGHT: u16 = 1;
@@ -175,7 +173,7 @@ pub fn character_sheet(frame: &mut Frame, app: &mut App, outer_area: Rect) {
         let character_info = format!(
             "Name: {}\nClass: {}\nLevel: {}\nHP: {}\nAC: {}",
             player.name,
-            player.class_data.class_type.to_string(),
+            player.class_type.to_string(),
             player.level,
             player.health,
             player.get_armor_class()
@@ -190,7 +188,10 @@ pub fn character_sheet(frame: &mut Frame, app: &mut App, outer_area: Rect) {
 pub const CHARACTER_CREATOR_BUTTON_COUNT_X: u16 = 3;
 
 pub fn character_creator(frame: &mut Frame, app: &mut App, outer_area: Rect) {
-    assert_eq!(app.current_buttons_count_x, CHARACTER_CREATOR_BUTTON_COUNT_X as i32);
+    assert_eq!(
+        app.current_buttons_count_x,
+        CHARACTER_CREATOR_BUTTON_COUNT_X as i32
+    );
     let player = app.player.as_mut().unwrap();
     let outer_block = Block::bordered()
         .title(Line::from("Character Creator").centered())
@@ -232,7 +233,7 @@ pub fn character_creator(frame: &mut Frame, app: &mut App, outer_area: Rect) {
             "Name: ".into(),
             player.name.clone().into(),
             " | Class: ".into(),
-            player.class_data.class_type.to_string().into(),
+            player.class_type.to_string().into(),
             " | Level: ".into(),
             player.level.to_string().into(),
             // app.button_selected.x.to_string().into(),
@@ -324,7 +325,7 @@ pub fn character_creator(frame: &mut Frame, app: &mut App, outer_area: Rect) {
         edit_name_button.is_highlighted_ = true;
     }
     if app.is_typing {
-        edit_name_button.text(app.text_input.as_str());   
+        edit_name_button.text(app.text_input.as_str());
     }
     frame.render_widget(
         &edit_name_button,
@@ -339,7 +340,6 @@ pub fn character_creator(frame: &mut Frame, app: &mut App, outer_area: Rect) {
         &select_class_button,
         buttons_layout[select_class_button.coords.x as usize],
     );
-
 }
 
 pub fn open_character_creator(app: &mut App) {
@@ -349,28 +349,111 @@ pub fn open_character_creator(app: &mut App) {
     app.current_buttons_count_y = 0; // Only one row of buttons in character creator
 }
 
+const MAX_LINE_LENGTH: u16 = 110; //IDFK
+const MIN_DESCRIPTION_HEIGHT: u16 = 6;
+
+use crate::player::ClassType::*;
+
 pub fn class_selection(frame: &mut Frame, app: &mut App, outer_area: Rect) {
-    let outer_block = Block::bordered()
+    let class_selected = app.class_selected.as_mut().unwrap();
+    let class_title = Line::from(class_selected.to_string());
+    let class_data: &mut ClassData = match class_selected {
+        Barbarian(d) |
+        Bard(d) |
+        Cleric(d) |
+        Druid(d) |
+        Fighter(d) | 
+        Monk(d) | 
+        MysticGambler(d) |
+        Paladin(d) |
+        Ranger(d) |
+        Rogue(d) |
+        Sorcerer(d) |
+        Warden(d) |
+        Warlock(d) |
+        Wizard(d)
+        => d,
+    };
+
+
+    let title_block = Block::bordered()
         .title(Line::from("Class Selection").centered())
         .border_set(border::THICK)
         .borders(Borders::TOP);
 
-    let inner_area = outer_block.inner(outer_area);
+    let inner_area = title_block.inner(outer_area);
+    frame.render_widget(title_block, outer_area);
     let inner_layout = Layout::default()
+        .direction(Direction::Horizontal)
+        .constraints([
+            Constraint::Length(2), // Left arrow
+            Constraint::Min(0),    // Class Data
+            Constraint::Length(2), // Right arrow
+        ])
+        .split(inner_area);
+    frame.render_widget(
+        Line::from("<-").style(Style::default().bold()).centered(), 
+        inner_layout[0].centered_vertically(Constraint::Length(1))
+    );
+    frame.render_widget(
+        Line::from("->").style(Style::default().bold()).centered(),
+         inner_layout[2].centered_vertically(Constraint::Length(1))
+    );
+
+    // frame.render_widget(Line::from("This is where the class_info will display").centered(), inner_layout[1]);
+    let class_rect = inner_layout[1].inner(Margin {
+        horizontal: 4,
+        vertical: 0,
+    });
+    let class_block = Block::default()
+        .title(Line::from(class_title))
+        .borders(Borders::TOP);
+    let class_inner = class_block.inner(class_rect);
+    frame.render_widget(class_block, class_rect);
+    let class_layout = Layout::default()
         .direction(Direction::Vertical)
         .constraints([
-            Constraint::Min(0), 
-            Constraint::Length(BUTTON_HEIGHT)
-            ])
-        .split(inner_area);
+            Constraint::Min(MIN_DESCRIPTION_HEIGHT), //For class description
+            Constraint::Min(0), //For abilities
+        ])
+        .split(class_inner);
 
-    frame.render_widget(outer_block, outer_area);
+    let description_rect = class_layout[0];
+    frame.render_widget(Text::from(
+        types::PLACEHOLDER_PARAGRAPH
+            .clone()
+            .chars()
+            .collect::<Vec<char>>()
+            .chunks(MAX_LINE_LENGTH as usize)
+            .map(|c| Line::from(c.iter().collect::<String>()))
+            .collect::<Vec<Line>>()), 
+        
+        description_rect);
 
-    // Render the class selection details here
-    frame.render_widget(
-        Line::from("Class selection is not yet implemented."),
-        inner_layout[0],
-    );
+    let abilities_rect = class_layout[1];
+    let abilities_layout = Layout::default()
+        .direction(Direction::Horizontal)
+        .constraints([
+            Constraint::Min(0), // Ability 1
+            Constraint::Min(0), // Ability 2
+            Constraint::Min(0), // Ability 3
+        ])
+        .split(abilities_rect);
+    let ability1_rect = abilities_layout[0];
+    let ability1_block = Block::default()
+            .title("Ability1");
+    frame.render_widget(ability1_block, ability1_rect);
+
+    let ability2_rect = abilities_layout[1];
+    let ability2_block = Block::bordered()
+        .borders(Borders::LEFT | Borders::RIGHT)
+        .title("Ability2");
+    frame.render_widget(ability2_block, ability2_rect);
+
+    let ability3_rect = abilities_layout[2];
+    let ability3_block =  Block::default()
+            .title("Ability3");
+    frame.render_widget(ability3_block, ability3_rect);
 }
 
 pub const ATTRIBUTE_ALLOCATION_BUTTON_COUNT_X: u16 = 4;
@@ -388,7 +471,6 @@ pub const INT_ATTRIBUTE_PLUS_CURSOR: Vector2i = Vector2i::new(3, 0);
 pub const WIS_ATTRIBUTE_PLUS_CURSOR: Vector2i = Vector2i::new(3, 1);
 pub const CHA_ATTRIBUTE_PLUS_CURSOR: Vector2i = Vector2i::new(3, 2);
 
-
 pub fn attribute_allocation(frame: &mut Frame, app: &mut App, outer_area: Rect) {
     let player = app.player.as_mut().unwrap();
     let title_block = Block::bordered()
@@ -401,22 +483,25 @@ pub fn attribute_allocation(frame: &mut Frame, app: &mut App, outer_area: Rect) 
     let outer_area = _r;
     let outer_layout = Layout::default()
         .direction(Direction::Vertical)
-        .constraints([
-            Constraint::Length(3),
-            Constraint::Length(1),
-        ]).split(outer_area);
-        
-    frame.render_widget(Line::from(format!("Points left: {}", player.unallocated_attribute_points)), outer_layout[1]);
+        .constraints([Constraint::Length(3), Constraint::Length(1)])
+        .split(outer_area);
+
+    frame.render_widget(
+        Line::from(format!(
+            "Points left: {}",
+            player.unallocated_attribute_points
+        )),
+        outer_layout[1],
+    );
 
     let inner_area = outer_layout[0];
     let inner_layout = Layout::default()
         .direction(Direction::Horizontal)
         .constraints([
-            Constraint::Min(0), // STR, DEX, CON 
-            Constraint::Min(0) // INT, WIS, CHA
-            ])
+            Constraint::Min(0), // STR, DEX, CON
+            Constraint::Min(0), // INT, WIS, CHA
+        ])
         .split(inner_area);
-
 
     let left_attributes_layout = Layout::default()
         .direction(Direction::Vertical)
@@ -426,8 +511,6 @@ pub fn attribute_allocation(frame: &mut Frame, app: &mut App, outer_area: Rect) 
             Constraint::Length(1), // CON
         ])
         .split(inner_layout[0]);
-    let LEFT_ATTRIBUTES_MINUS_X = 0;
-    let LEFT_ATTRIBUTES_PLUS_X = 1;
 
     let right_attributes_layout = Layout::default()
         .direction(Direction::Vertical)
@@ -437,16 +520,15 @@ pub fn attribute_allocation(frame: &mut Frame, app: &mut App, outer_area: Rect) 
             Constraint::Length(1), // CHA
         ])
         .split(inner_layout[1]);
-    
+
     let attribute_section = Layout::default()
-            .direction(Direction::Horizontal)
-            .constraints([
-                Constraint::Length(5), // For the attribute labels
-                Constraint::Length(1), // For -
-                Constraint::Length(4), // For the attribute values
-                Constraint::Length(1), // For +
-            ]);
-    
+        .direction(Direction::Horizontal)
+        .constraints([
+            Constraint::Length(5), // For the attribute labels
+            Constraint::Length(1), // For -
+            Constraint::Length(4), // For the attribute values
+            Constraint::Length(1), // For +
+        ]);
 
     let str_section = attribute_section.clone().split(left_attributes_layout[0]);
     frame.render_widget(Line::from("STR: ").centered(), str_section[0]);
@@ -456,7 +538,10 @@ pub fn attribute_allocation(frame: &mut Frame, app: &mut App, outer_area: Rect) 
         subtract_button = subtract_button.green().bold();
     }
     frame.render_widget(&subtract_button, str_section[1]);
-    frame.render_widget(Line::from(format!(" {:02} ", player.attributes.strength)), str_section[2]);
+    frame.render_widget(
+        Line::from(format!(" {:02} ", player.attributes.strength)),
+        str_section[2],
+    );
     let mut add_button = Line::from("+");
     if app.button_selected == STR_ATTRIBUTE_PLUS_CURSOR {
         // Highlight the add button for STR
@@ -472,7 +557,10 @@ pub fn attribute_allocation(frame: &mut Frame, app: &mut App, outer_area: Rect) 
         subtract_button = subtract_button.green().bold();
     }
     frame.render_widget(&subtract_button, dex_section[1]);
-    frame.render_widget(Line::from(format!(" {:02} ", player.attributes.dexterity)), dex_section[2]);
+    frame.render_widget(
+        Line::from(format!(" {:02} ", player.attributes.dexterity)),
+        dex_section[2],
+    );
     let mut add_button = Line::from("+");
     if app.button_selected == DEX_ATTRIBUTE_PLUS_CURSOR {
         // Highlight the add button for DEX
@@ -488,7 +576,10 @@ pub fn attribute_allocation(frame: &mut Frame, app: &mut App, outer_area: Rect) 
         subtract_button = subtract_button.green().bold();
     }
     frame.render_widget(&subtract_button, con_section[1]);
-    frame.render_widget(Line::from(format!(" {:02} ", player.attributes.constitution)), con_section[2]);
+    frame.render_widget(
+        Line::from(format!(" {:02} ", player.attributes.constitution)),
+        con_section[2],
+    );
     let mut add_button = Line::from("+");
     if app.button_selected == CON_ATTRIBUTE_PLUS_CURSOR {
         // Highlight the add button for CON
@@ -496,7 +587,6 @@ pub fn attribute_allocation(frame: &mut Frame, app: &mut App, outer_area: Rect) 
     }
     frame.render_widget(&add_button, con_section[3]);
 
-    
     let int_section = attribute_section.clone().split(right_attributes_layout[0]);
     frame.render_widget(Line::from("INT: ").centered(), int_section[0]);
     let mut subtract_button = Line::from("-");
@@ -505,7 +595,10 @@ pub fn attribute_allocation(frame: &mut Frame, app: &mut App, outer_area: Rect) 
         subtract_button = subtract_button.green().bold();
     }
     frame.render_widget(&subtract_button, int_section[1]);
-    frame.render_widget(Line::from(format!(" {:02} ", player.attributes.intelligence)), int_section[2]);
+    frame.render_widget(
+        Line::from(format!(" {:02} ", player.attributes.intelligence)),
+        int_section[2],
+    );
     let mut add_button = Line::from("+");
     if app.button_selected == INT_ATTRIBUTE_PLUS_CURSOR {
         // Highlight the add button for INT
@@ -513,7 +606,6 @@ pub fn attribute_allocation(frame: &mut Frame, app: &mut App, outer_area: Rect) 
     }
     frame.render_widget(&add_button, int_section[3]);
 
-    
     let wis_section = attribute_section.clone().split(right_attributes_layout[1]);
     frame.render_widget(Line::from("WIS: ").centered(), wis_section[0]);
     let mut subtract_button = Line::from("-");
@@ -522,7 +614,10 @@ pub fn attribute_allocation(frame: &mut Frame, app: &mut App, outer_area: Rect) 
         subtract_button = subtract_button.green().bold();
     }
     frame.render_widget(&subtract_button, wis_section[1]);
-    frame.render_widget(Line::from(format!(" {:02} ", player.attributes.wisdom)), wis_section[2]);
+    frame.render_widget(
+        Line::from(format!(" {:02} ", player.attributes.wisdom)),
+        wis_section[2],
+    );
     let mut add_button = Line::from("+");
     if app.button_selected == WIS_ATTRIBUTE_PLUS_CURSOR {
         // Highlight the add button for WIS
@@ -530,7 +625,6 @@ pub fn attribute_allocation(frame: &mut Frame, app: &mut App, outer_area: Rect) 
     }
     frame.render_widget(&add_button, wis_section[3]);
 
-    
     let cha_section = attribute_section.clone().split(right_attributes_layout[2]);
     frame.render_widget(Line::from("CHA: ").centered(), cha_section[0]);
     let mut subtract_button = Line::from("-");
@@ -539,7 +633,10 @@ pub fn attribute_allocation(frame: &mut Frame, app: &mut App, outer_area: Rect) 
         subtract_button = subtract_button.green().bold();
     }
     frame.render_widget(&subtract_button, cha_section[1]);
-    frame.render_widget(Line::from(format!(" {:02} ", player.attributes.charisma)), cha_section[2]);
+    frame.render_widget(
+        Line::from(format!(" {:02} ", player.attributes.charisma)),
+        cha_section[2],
+    );
     let mut add_button = Line::from("+");
     if app.button_selected == CHA_ATTRIBUTE_PLUS_CURSOR {
         // Highlight the add button for CHA
@@ -547,7 +644,6 @@ pub fn attribute_allocation(frame: &mut Frame, app: &mut App, outer_area: Rect) 
     }
     frame.render_widget(&add_button, cha_section[3]);
 
-    
     // frame.render_widget(Line::from(format!("cursor: {:?}", app.button_selected)), right_attributes_layout[0]);
 }
 
@@ -622,4 +718,3 @@ impl Widget for &Button {
         button_block.render(area, buf);
     }
 }
-

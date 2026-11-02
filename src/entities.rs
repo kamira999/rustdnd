@@ -12,7 +12,7 @@ const DEFAULT_ATTRIBUTE_VALUE: i32 = 8;
 pub enum Attribute {
     Strength,
     Dexterity,
-Constitution,
+    Constitution,
     Intelligence,
     Wisdom,
     Charisma,

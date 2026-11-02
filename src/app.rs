@@ -4,7 +4,7 @@ use crossterm::event::{self, Event, KeyCode, KeyEvent, KeyEventKind};
 use ratatui::Frame;
 use ratatui::symbols::border::DOUBLE;
 use crate::types::Vector2i;
-use crate::player::{DOUBLE_ATTRIBUTE_PIVOT, MAXIMUM_ATTRIBUTE_POINTS_IN_CREATOR, MINIMUM_ATTRIBUTE_POINTS_IN_CREATOR, Player};
+use crate::player::{ClassType, DOUBLE_ATTRIBUTE_PIVOT, MAXIMUM_ATTRIBUTE_POINTS_IN_CREATOR, MINIMUM_ATTRIBUTE_POINTS_IN_CREATOR, Player};
 
 #[derive(Default, Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CurrentScreen {
@@ -29,6 +29,7 @@ pub struct App {
     pub player: Option<Player>,
     pub is_typing: bool,
     pub text_input: String,
+    pub class_selected: Option<ClassType>,
 }
 
 impl App {
@@ -42,6 +43,7 @@ impl App {
             player: None,
             is_typing: false,
             text_input: String::new(),
+            class_selected: None,
         }
     }
 
@@ -135,6 +137,9 @@ impl App {
                         CurrentScreen::MainMenu => {
                             self.handle_main_menu_selection();
                         },
+                        CurrentScreen::ClassSelection => {
+                            
+                        }
                         _ => {}
                     }
                 },
@@ -173,7 +178,7 @@ impl App {
                 // Implement load game logic here
             },
             2 => {
-                // Character creator
+                // Character sheet
                 self.set_current_screen(CurrentScreen::CharacterSheet);
                 self.button_selected = Vector2i { x: 0, y: 0 }; // Reset button selection for character sheet
                 self.current_buttons_count_x = ui::CHARACTER_CREATOR_BUTTON_COUNT_X as i32; // Reset button count for character sheet
@@ -202,6 +207,11 @@ impl App {
             },
             2 => { 
                 // Select Class
+                self.set_current_screen(CurrentScreen::ClassSelection);
+                self.class_selected = Some(player::ClassType::default_barbarian());
+                self.button_selected = Vector2i { x: 0, y: 0 };
+                self.current_buttons_count_x = 0;
+                self.current_buttons_count_y = 0; 
             },
             _ => {}
         }
