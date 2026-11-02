@@ -350,7 +350,9 @@ pub fn open_character_creator(app: &mut App) {
 }
 
 const MAX_LINE_LENGTH: u16 = 110; //IDFK
+const MAX_DESCRIPTION_LENGTH: u16 = 50; //IDFK
 const MIN_DESCRIPTION_HEIGHT: u16 = 6;
+pub const CLASS_SELECTION_BUTTON_COUNT_X: u16 = player::CLASS_TYPES_COUNT as u16;
 
 use crate::player::ClassType::*;
 
@@ -359,19 +361,19 @@ pub fn class_selection(frame: &mut Frame, app: &mut App, outer_area: Rect) {
     let class_title = Line::from(class_selected.to_string());
     let class_data: &mut ClassData = match class_selected {
         Barbarian(d) |
-        Bard(d) |
-        Cleric(d) |
-        Druid(d) |
+        // Bard(d) |
+        // Cleric(d) |
+        // Druid(d) |
         Fighter(d) | 
-        Monk(d) | 
+        // Monk(d) | 
         MysticGambler(d) |
-        Paladin(d) |
-        Ranger(d) |
-        Rogue(d) |
-        Sorcerer(d) |
-        Warden(d) |
-        Warlock(d) |
-        Wizard(d)
+        // Paladin(d) |
+        // Ranger(d) |
+        // Rogue(d) |
+        // Sorcerer(d) |
+        Warden(d)// |
+        // Warlock(d) |
+        // Wizard(d)
         => d,
     };
 
@@ -415,18 +417,24 @@ pub fn class_selection(frame: &mut Frame, app: &mut App, outer_area: Rect) {
         .constraints([
             Constraint::Min(MIN_DESCRIPTION_HEIGHT), //For class description
             Constraint::Min(0), //For abilities
+            Constraint::Length(1), //For debug
         ])
         .split(class_inner);
 
+    frame.render_widget(Line::from(format!("{:?}", app.button_selected)), class_layout[2]);
+
     let description_rect = class_layout[0];
     frame.render_widget(Text::from(
-        types::PLACEHOLDER_PARAGRAPH
-            .clone()
-            .chars()
-            .collect::<Vec<char>>()
-            .chunks(MAX_LINE_LENGTH as usize)
-            .map(|c| Line::from(c.iter().collect::<String>()))
-            .collect::<Vec<Line>>()), 
+        // class_data.description
+        //     .clone()
+        //     .chars()
+        //     .collect::<Vec<char>>()
+        //     .chunks(MAX_LINE_LENGTH as usize)
+        //     .map(|c| Line::from(c.iter().collect::<String>()))
+        //     .collect::<Vec<Line>>()
+        str_to_lines(class_data.description.as_str(), MAX_LINE_LENGTH as usize)
+        
+        ), 
         
         description_rect);
 
@@ -440,20 +448,39 @@ pub fn class_selection(frame: &mut Frame, app: &mut App, outer_area: Rect) {
         ])
         .split(abilities_rect);
     let ability1_rect = abilities_layout[0];
+    let ability1 = &class_data.abilities[0];
     let ability1_block = Block::default()
-            .title("Ability1");
+            .title(ability1.name.clone().bold());
+    let ability1_inner = ability1_block.inner(ability1_rect);
+    frame.render_widget(Text::from(
+        str_to_lines(ability1.description.as_str(), MAX_DESCRIPTION_LENGTH as usize)
+        ), 
+        ability1_inner
+    );
     frame.render_widget(ability1_block, ability1_rect);
 
-    let ability2_rect = abilities_layout[1];
-    let ability2_block = Block::bordered()
+    let passive1_rect = abilities_layout[1];
+    let passive1 = &class_data.passives[0];
+    let passive1_block = Block::bordered()
         .borders(Borders::LEFT | Borders::RIGHT)
-        .title("Ability2");
-    frame.render_widget(ability2_block, ability2_rect);
+        .title(passive1.name.clone().bold());
+    let passive1_inner = passive1_block.inner(passive1_rect);
+    frame.render_widget(Text::from(
+        str_to_lines(passive1.description.as_str(), MAX_DESCRIPTION_LENGTH as usize)
+        ), 
+        passive1_inner
+    );
+    frame.render_widget(passive1_block, passive1_rect);
 
-    let ability3_rect = abilities_layout[2];
-    let ability3_block =  Block::default()
-            .title("Ability3");
-    frame.render_widget(ability3_block, ability3_rect);
+    let passive2_rect = abilities_layout[2];
+    let passive2 = &class_data.passives[1];
+    let passive2_block =  Block::default()
+            .title(passive2.name.clone().bold());
+    let passive2_inner = passive2_block.inner(passive2_rect);
+    frame.render_widget(Text::from(
+        str_to_lines(passive2.description.as_str(), MAX_DESCRIPTION_LENGTH as usize)
+    ), passive2_inner);
+    frame.render_widget(passive2_block, passive2_rect);
 }
 
 pub const ATTRIBUTE_ALLOCATION_BUTTON_COUNT_X: u16 = 4;
@@ -717,4 +744,12 @@ impl Widget for &Button {
 
         button_block.render(area, buf);
     }
+}
+
+fn str_to_lines(s: &str, max_line_length: usize) -> Vec<Line> {
+    s.chars()
+        .collect::<Vec<char>>()
+        .chunks(max_line_length)
+        .map(|c| Line::from(c.iter().collect::<String>()))
+        .collect::<Vec<Line>>()
 }

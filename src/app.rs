@@ -30,6 +30,7 @@ pub struct App {
     pub is_typing: bool,
     pub text_input: String,
     pub class_selected: Option<ClassType>,
+    // pub class_selected_index: Option<usize>,
 }
 
 impl App {
@@ -44,6 +45,7 @@ impl App {
             is_typing: false,
             text_input: String::new(),
             class_selected: None,
+            // class_selected_index: None,
         }
     }
 
@@ -115,12 +117,24 @@ impl App {
                 KeyCode::Left | KeyCode::Char('a') => {
                     if self.button_selected.x > 0 {
                         self.button_selected.x -= 1;
+                    }else if self.current_screen == CurrentScreen::ClassSelection {
+                        self.button_selected.x = (self.current_buttons_count_x - 1) as i32;
+                    }
+
+                    if self.current_screen == CurrentScreen::ClassSelection {
+                        self.handle_selected_class_change();
                     }
                 },
                 KeyCode::Right | KeyCode::Char('d') => {
 
                     if self.button_selected.x < (self.current_buttons_count_x - 1) as i32 {
                         self.button_selected.x += 1;
+                    }else if self.current_screen == CurrentScreen::ClassSelection {
+                        self.button_selected.x = 0;
+                    }
+
+                    if self.current_screen == CurrentScreen::ClassSelection {
+                        self.handle_selected_class_change();
                     }
                 },
                 KeyCode::Enter => {
@@ -137,9 +151,6 @@ impl App {
                         CurrentScreen::MainMenu => {
                             self.handle_main_menu_selection();
                         },
-                        CurrentScreen::ClassSelection => {
-                            
-                        }
                         _ => {}
                     }
                 },
@@ -210,7 +221,7 @@ impl App {
                 self.set_current_screen(CurrentScreen::ClassSelection);
                 self.class_selected = Some(player::ClassType::default_barbarian());
                 self.button_selected = Vector2i { x: 0, y: 0 };
-                self.current_buttons_count_x = 0;
+                self.current_buttons_count_x = ui::CLASS_SELECTION_BUTTON_COUNT_X as i32;
                 self.current_buttons_count_y = 0; 
             },
             _ => {}
@@ -218,14 +229,24 @@ impl App {
     }
 
     pub fn handle_class_selection(&mut self) {
+        self.player.as_mut().unwrap().class_type = self.class_selected.clone().unwrap();
+        self.set_current_screen(CurrentScreen::CharacterCreator);
+    }
+
+    pub fn handle_selected_class_change(&mut self) {
         match self.button_selected.x {
             0 => {
-                // Next
-                // self.set_current_screen(CurrentScreen::AttributeAllocation);
-                // self.button_selected = Vector2i { x: 0, y: 0 }; // Reset button selection for attribute allocation
-                // self.current_buttons_count_x = ui::ATTRIBUTE_ALLOCATION_BUTTON_COUNT_X as i32; // Reset button count for attribute allocation
-                // self.current_buttons_count_y = 0; // Reset button count for attribute allocation
+                self.class_selected = Some(player::ClassType::default_barbarian());
             },
+            1 => {
+                self.class_selected = Some(player::ClassType::default_fighter());
+            },
+            2 => {
+                self.class_selected = Some(player::ClassType::default_warden());
+            }
+            3 => {
+                self.class_selected = Some(player::ClassType::default_mystic_gambler());
+            }
             _ => {}
         }
     }
