@@ -185,7 +185,7 @@ pub fn character_sheet(frame: &mut Frame, app: &mut App, outer_area: Rect) {
     }
 }
 
-pub const CHARACTER_CREATOR_BUTTON_COUNT_X: u16 = 3;
+pub const CHARACTER_CREATOR_BUTTON_COUNT_X: u16 = 4;
 
 pub fn character_creator(frame: &mut Frame, app: &mut App, outer_area: Rect) {
     assert_eq!(
@@ -306,7 +306,8 @@ pub fn character_creator(frame: &mut Frame, app: &mut App, outer_area: Rect) {
         .direction(Direction::Horizontal)
         .constraints([
             Constraint::Min(0),
-            Constraint::Length(player::MAX_NAME_LENGTH as u16), // For the "Next" button
+            Constraint::Length(player::MAX_NAME_LENGTH as u16),
+            Constraint::Min(0),
             Constraint::Min(0),
         ])
         .split(inner_layout[2]);
@@ -339,6 +340,15 @@ pub fn character_creator(frame: &mut Frame, app: &mut App, outer_area: Rect) {
     frame.render_widget(
         &select_class_button,
         buttons_layout[select_class_button.coords.x as usize],
+    );
+
+    let mut finish_button = Button::new("Finish", 3, 0, false);
+    if app.button_selected == finish_button.coords {
+        finish_button.is_highlighted_ = true;
+    }
+    frame.render_widget(
+        &finish_button,
+        buttons_layout[finish_button.coords.x as usize],
     );
 }
 
@@ -417,11 +427,11 @@ pub fn class_selection(frame: &mut Frame, app: &mut App, outer_area: Rect) {
         .constraints([
             Constraint::Min(MIN_DESCRIPTION_HEIGHT), //For class description
             Constraint::Min(0), //For abilities
-            Constraint::Length(1), //For debug
+            // Constraint::Length(1), //For debug
         ])
         .split(class_inner);
 
-    frame.render_widget(Line::from(format!("{:?}", app.button_selected)), class_layout[2]);
+    // frame.render_widget(Line::from(format!("{:?}", app.button_selected)), class_layout[2]);
 
     let description_rect = class_layout[0];
     frame.render_widget(Text::from(
