@@ -684,6 +684,28 @@ pub fn attribute_allocation(frame: &mut Frame, app: &mut App, outer_area: Rect) 
     // frame.render_widget(Line::from(format!("cursor: {:?}", app.button_selected)), right_attributes_layout[0]);
 }
 
+pub fn battle(frame: &mut Frame, app: &mut App, outer_area: Rect) {
+    let title_block = Block::bordered()
+        .title(Line::from("Battle").centered())
+        .border_set(border::THICK)
+        .borders(Borders::TOP);
+
+    let inner_area = title_block.inner(outer_area);
+    frame.render_widget(title_block, outer_area);
+    let inner_layout = Layout::default()
+        .direction(Direction::Vertical)
+        .constraints([
+            Constraint::Min(0), 
+            Constraint::Length(1)
+            ])
+        .split(inner_area);
+
+    frame.render_widget(
+        Line::from("This is where the battle will take place.").centered(),
+        inner_layout[0],
+    );
+}
+
 /// helper function to create a centered rect using up certain percentage of the available rect `r`
 fn centered_rect(percent_x: u16, percent_y: u16, r: Rect) -> Rect {
     // Cut the given rectangle into three vertical pieces

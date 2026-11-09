@@ -224,7 +224,11 @@ impl App {
                 self.current_buttons_count_x = ui::CLASS_SELECTION_BUTTON_COUNT_X as i32;
                 self.current_buttons_count_y = 0; 
             },
-            _ => {}
+            3 => {
+                // Start Game
+                self.set_current_screen(CurrentScreen::Battle);
+            },
+            _ => unreachable!(),
         }
     }
 
@@ -347,6 +351,7 @@ fn ui(frame: &mut Frame, app: &mut App) {
         },
         CurrentScreen::ClassSelection => ui::class_selection(frame, app, window_inner),
         CurrentScreen::AttributeAllocation => ui::attribute_allocation(frame, app, window_inner),
+        CurrentScreen::Battle => ui::battle(frame, app, window_inner),
         _ => {},
     }
 }

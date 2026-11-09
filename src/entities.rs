@@ -42,6 +42,19 @@ impl Default for Attributes {
     }
 }
 
+impl Attributes {
+    pub fn get_modifier(&self, attr: Attribute) -> i32 {
+        match attr{
+            Attribute::Strength => (self.strength - 10) / 2,
+            Attribute::Dexterity => (self.dexterity - 10) / 2,
+            Attribute::Constitution => (self.constitution - 10) / 2,
+            Attribute::Intelligence => (self.intelligence - 10) / 2,
+            Attribute::Wisdom => (self.wisdom - 10) / 2,
+            Attribute::Charisma => (self.charisma - 10) / 2,
+        }
+    }
+}
+
 pub struct Entity {
     pub name: String,
     pub entity_type: EntityType,
